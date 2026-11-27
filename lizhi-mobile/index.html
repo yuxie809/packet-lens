@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="想听就听">
-  <meta name="description" content="李志与宋冬野的音乐播放器，支持歌曲、专辑、收藏与锁屏控制。">
+  <meta name="description" content="李志、宋冬野和尧十三的音乐播放器，支持歌曲、专辑、收藏与锁屏控制。">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -62,12 +62,12 @@
 <body>
 <div class="app">
 <header class="topbar"><div class="brand">想听<span>就听</span></div><div class="source-status"><span id="status-dot" class="dot"></span><span id="status-text" role="status">连接曲库中</span><button id="retry-library" type="button" class="source-retry hidden">重试</button></div></header>
-<section class="hero"><div><div class="eyebrow">ONLY MUSIC / NO RULES</div><h1>想听<em>就听。</em></h1><p class="tagline">音乐不分设备。你想什么时候听，就什么时候听。</p></div><div class="hero-aside"><span>曲库记录</span><strong id="hero-count">—</strong><small>李志 / 宋冬野</small></div></section>
-<nav class="tabs artist-tabs" aria-label="歌手分类"><button class="tab artist-tab active" data-artist="all" aria-pressed="true">全部</button><button class="tab artist-tab" data-artist="李志" aria-pressed="false">李志</button><button class="tab artist-tab" data-artist="宋冬野" aria-pressed="false">宋冬野</button></nav>
+<section class="hero"><div><div class="eyebrow">ONLY MUSIC / NO RULES</div><h1>想听<em>就听。</em></h1><p class="tagline">音乐不分设备。你想什么时候听，就什么时候听。</p></div><div class="hero-aside"><span>曲库记录</span><strong id="hero-count">—</strong><small>李志 / 宋冬野 / 尧十三</small></div></section>
+<nav class="tabs artist-tabs" aria-label="歌手分类"><button class="tab artist-tab active" data-artist="all" aria-pressed="true">全部</button><button class="tab artist-tab" data-artist="李志" aria-pressed="false">李志</button><button class="tab artist-tab" data-artist="宋冬野" aria-pressed="false">宋冬野</button><button class="tab artist-tab" data-artist="尧十三" aria-pressed="false">尧十三</button></nav>
 <div class="toolbar"><nav class="tabs" aria-label="内容分类"><button class="tab active" data-tab="all">全部歌曲</button><button class="tab" data-tab="albums">专辑</button><button class="tab" data-tab="live">现场</button><button class="tab" data-tab="liked">我喜欢</button></nav><form class="searchwrap" id="search-form" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索歌名 / 专辑" autocomplete="off" aria-label="搜索歌名或专辑"><button id="clear-search" type="button" aria-label="清空搜索" class="hidden">×</button><button id="online-search" class="hidden" type="submit" aria-label="在线搜索宋冬野">在线查找</button></form></div>
 <section id="albums-section"><div class="section-head"><h2>专辑档案</h2><span id="album-count">—</span></div><div class="album-strip" id="album-strip" aria-label="专辑列表"></div></section>
 <section><div class="section-head"><h2 id="list-title">所有作品</h2><span id="songs-count">载入中</span></div><div class="list-head"><span>NO.</span><span></span><span>SONG</span><span>ALBUM / LIVE</span><span></span></div><div id="tracks"><div class="empty"><strong>正在连接音乐档案</strong>读取歌曲索引……</div></div><button class="more hidden" id="show-more">继续显示歌曲</button></section>
-<footer class="footer"><span>想听就听<br>个人学习研究</span><span>李志音源来自原项目。宋冬野音源来自 <a href="https://music.gdstudio.xyz/">GD音乐台</a>（music.gdstudio.xyz）。<br>本站不存储音频；播放效果受网络与源站限制。</span></footer>
+<footer class="footer"><span>想听就听<br>个人学习研究</span><span>李志音源来自原项目。宋冬野和尧十三音源来自 <a href="https://music.gdstudio.xyz/">GD音乐台</a>（music.gdstudio.xyz）。<br>本站不存储音频；播放效果受网络与源站限制。</span></footer>
 </div>
 <div class="player" id="player"><div class="player-progress"><div id="mini-progress"></div></div><div class="player-inner"><img id="mini-cover" class="mini-cover" src="./icon.svg" alt="歌曲封面"><div class="mini-info" id="mini-info" role="button" tabindex="0" aria-label="展开播放器"><div class="mini-title" id="mini-title">选一首歌，开始。</div><div class="mini-sub" id="mini-sub">想听就听</div></div><div class="desktop-seek"><span id="mini-time">0:00</span><input id="mini-range" type="range" min="0" max="100" value="0" aria-label="播放进度"><span id="mini-duration">0:00</span></div><div class="controls"><button class="control previous" id="mini-prev" aria-label="上一首" disabled></button><button class="control primary" id="mini-play" aria-label="播放" disabled></button><button class="control next" id="mini-next" aria-label="下一首" disabled></button><button class="control" id="open-player" aria-label="展开播放界面" disabled></button></div></div></div>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="正在播放" aria-hidden="true"><div class="now"><div class="now-header"><button class="back-btn" id="close-player" aria-label="返回歌曲列表">← 返回</button><div class="view-switch" role="group" aria-label="播放页视图"><button id="view-cover" class="view-btn active" aria-pressed="true">封面</button><button id="view-lyrics" class="view-btn" aria-pressed="false">歌词</button></div><span class="now-header-label" id="now-artist"></span></div><div class="now-cover-frame"><img id="now-cover" src="./icon.svg" alt="当前封面"></div><div id="lyrics-frame" class="lyrics-frame hidden"><div id="lyrics-scroll" class="lyrics-scroll" aria-live="polite"><div class="lyrics-message" id="lyrics-message">正在查找歌词…</div></div><div class="lyrics-toolbar"><button id="retry-lyrics" type="button">重新匹配</button><label for="lyrics-file" class="lyric-file-btn">导入 LRC</label><input type="file" id="lyrics-file" accept=".lrc,.txt,text/plain" class="sr-only"><button id="paste-lyrics" type="button">粘贴歌词</button></div><div id="lyrics-editor" class="lyrics-editor hidden"><textarea id="lyrics-paste" rows="5" placeholder="粘贴 LRC 时间轴歌词，例如 [00:12.30]歌词，或普通文本"></textarea><div><button type="button" id="save-lyrics">保存</button><button type="button" id="cancel-lyrics">取消</button></div></div></div><div class="now-title-line"><div style="min-width:0"><div id="now-name" class="now-name">还没有播放音乐</div><div id="now-album" class="now-album"></div></div><button class="heart" id="now-like" aria-label="收藏歌曲" style="flex-shrink:0">♡</button></div><div class="now-seek"><input type="range" id="now-range" min="0" max="100" value="0" aria-label="播放进度"><div class="time-line"><span id="now-time">0:00</span><span id="now-duration">0:00</span></div></div><div class="now-controls"><button class="control" id="shuffle" aria-label="随机播放" title="随机播放"></button><button class="control" id="now-prev" aria-label="上一首"></button><button class="control primary" id="now-play" aria-label="播放"></button><button class="control" id="now-next" aria-label="下一首"></button><button class="control" id="repeat" aria-label="切换循环模式" title="顺序循环"></button></div><div class="now-bottom"><span>我们不能失去信仰。</span><button id="copy-link">复制歌曲链接</button></div></div></div>
@@ -89,7 +89,11 @@ function isLive(s){return /live|现场|巡演|跨年|不插电|演唱会|巡回|
 function normalize(items){return items.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string').map((x,i)=>({id:x.url,name:x.name.trim(),artist:String(x.artist||'李志').trim(),performer:'李志',album:albumName(x),url:safeUrl(x.url),cover:safeUrl(x.cover),live:isLive(x)})).filter(x=>x.url)}
 const GD_API='https://music-api.gdstudio.xyz/api.php';
 const gdTitleKey=name=>name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-let lizhiSongs=[],songDongyeSongs=[],lizhiStatus='loading',songDongyeStatus='loading';
+let lizhiSongs=[],lizhiStatus='loading';
+const gdCatalogs=[
+  {performer:'宋冬野',artistPattern:/^(宋冬野|song dong ?ye)$/i,file:'song-dongye.json',status:'loading',songs:[]},
+  {performer:'尧十三',artistPattern:/^([尧堯]十三|(?:shisan yao|yao shi ?san))$/i,file:'yao-shisan.json',status:'loading',songs:[]}
+];
 const onlineSongs=new Map(readJSON('lizhi.gdFavorites.v1',[]).map(song=>[song.id,song]));
 const coverRequests=new Map();
 let searchRequest=null,audioRequest=null;
@@ -100,11 +104,11 @@ async function gdRequest(types,source,params,signal){
   if(!response.ok)throw Error('GD HTTP '+response.status);
   return response.json();
 }
-function normalizeGd(items){
+function normalizeGd(items,catalog=gdCatalogs[0]){
   return items.filter(x=>x?.id&&typeof x.name==='string'&&['netease','joox'].includes(x.source)
-    &&Array.isArray(x.artist)&&x.artist.some(name=>/^(宋冬野|song dong ?ye)$/i.test(String(name).trim()))
+    &&Array.isArray(x.artist)&&x.artist.some(name=>catalog.artistPattern.test(String(name).trim()))
     &&!/(翻自|翻唱|伴奏|remix)/i.test(x.name+' '+x.album)).map(x=>({
-    id:'gd:'+x.source+':'+x.id,name:x.name.trim(),artist:x.artist.join(' / '),performer:'宋冬野',
+    id:'gd:'+x.source+':'+x.id,name:x.name.trim(),artist:x.artist.join(' / '),performer:catalog.performer,
     album:x.album||'单曲',cover:safeUrl(x.cover),live:isLive({artist:x.album,name:x.name}),
     gd:{source:x.source,id:x.id,lyricId:x.lyric_id,picId:x.pic_id,br:x.br||128}
   }));
@@ -113,7 +117,7 @@ function artistSongs(){
   return artistFilter==='all'?library:library.filter(song=>song.performer===artistFilter);
 }
 function refreshStatus(){
-  const sources=[['李志',lizhiStatus],['宋冬野',songDongyeStatus]]
+  const sources=[['李志',lizhiStatus],...gdCatalogs.map(catalog=>[catalog.performer,catalog.status])]
     .filter(([name])=>artistFilter==='all'||name===artistFilter);
   const failed=sources.filter(([,status])=>status==='failed').map(([name])=>name);
   const loading=sources.some(([,status])=>status==='loading');
@@ -122,16 +126,17 @@ function refreshStatus(){
   $('retry-library').classList.toggle('hidden',!failed.length);
 }
 function refreshLibrary(){
-  const songTracks=new Map(songDongyeSongs.map(song=>[gdTitleKey(song.name),song]));
+  const songTracks=new Map(gdCatalogs[0].songs.map(song=>[gdTitleKey(song.name),song]));
   for(const song of onlineSongs.values()){
     const key=gdTitleKey(song.name);
     if(!songTracks.has(key))songTracks.set(key,song);
   }
-  const songs=[...songTracks.values()];
+  const catalogs=[lizhiSongs,[...songTracks.values()],gdCatalogs[1].songs];
   library=[];
-  for(let i=0;i<Math.max(lizhiSongs.length,songs.length);i++){
-    if(lizhiSongs[i])library.push(lizhiSongs[i]);
-    if(songs[i])library.push(songs[i]);
+  for(let i=0;i<Math.max(...catalogs.map(songs=>songs.length));i++){
+    for(const songs of catalogs){
+      if(songs[i])library.push(songs[i]);
+    }
   }
   $('hero-count').textContent=library.length;
   refreshStatus();
@@ -170,20 +175,22 @@ function hydrate(items){
   lizhiStatus='ready';
   refreshLibrary();
 }
-async function loadSongDongye(){
-  songDongyeStatus='loading';
+async function loadGdCatalog(catalog){
+  catalog.status='loading';
   refreshStatus();
   try{
-    const response=await fetch('./song-dongye.json');
+    const response=await fetch('./'+catalog.file);
     if(!response.ok)throw Error('HTTP '+response.status);
-    songDongyeSongs=normalizeGd(await response.json());
-    songDongyeStatus=songDongyeSongs.length?'ready':'failed';
-  }catch{songDongyeStatus='failed'}
+    catalog.songs=normalizeGd(await response.json(),catalog);
+    catalog.status=catalog.songs.length?'ready':'failed';
+  }catch{catalog.status='failed'}
   refreshLibrary();
 }
 $('retry-library').onclick=()=>{
-  if(artistFilter!=='宋冬野'&&lizhiStatus==='failed')loadCatalog();
-  if(artistFilter!=='李志'&&songDongyeStatus==='failed')loadSongDongye();
+  if((artistFilter==='all'||artistFilter==='李志')&&lizhiStatus==='failed')loadCatalog();
+  for(const catalog of gdCatalogs){
+    if((artistFilter==='all'||artistFilter===catalog.performer)&&catalog.status==='failed')loadGdCatalog(catalog);
+  }
 };
 const albumKey=s=>s.performer+':'+s.album;
 function getAlbums(){
@@ -368,7 +375,7 @@ function updateSearch(){
   searchRequest?.abort();
   searchRequest=null;
   $('clear-search').classList.toggle('hidden',!$('search').value);
-  $('online-search').classList.toggle('hidden',artistFilter==='李志'||tab==='liked'||!!albumSelected||!$('search').value.trim());
+  $('online-search').classList.toggle('hidden',(artistFilter!=='all'&&artistFilter!=='宋冬野')||tab==='liked'||!!albumSelected||!$('search').value.trim());
   $('online-search').disabled=false;
 }
 $('search').oninput=()=>{updateSearch();applyFilters()};
@@ -386,7 +393,7 @@ $('search-form').onsubmit=async event=>{
     const response=await gdRequest('search','netease',{name,count:20,pages:1},ctl.signal);
     if(searchRequest!==ctl)return;
     const tracks=normalizeGd(response).filter(song=>matchesSearch(song,q)&&(tab!=='live'||song.live));
-    const keys=new Set(library.filter(song=>song.gd).map(song=>gdTitleKey(song.name)));
+    const keys=new Set(library.filter(song=>song.performer==='宋冬野').map(song=>gdTitleKey(song.name)));
     let added=0;
     for(const song of tracks){
       const key=gdTitleKey(song.name);
@@ -545,7 +552,7 @@ window.LiZhiMobile={loadCatalog:hydrate,getState:()=>({tracks:library.length,fil
 updateTab();
 updatePlay();
 loadCatalog();
-loadSongDongye();
+gdCatalogs.forEach(loadGdCatalog);
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 })();
 </script>

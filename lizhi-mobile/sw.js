@@ -1,5 +1,5 @@
-const SHELL='lizhi-mobile-v1.2';
-const FILES=['./','./index.html','./song-dongye.json','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
+const SHELL='lizhi-mobile-v1.3';
+const FILES=['./','./index.html','./song-dongye.json','./yao-shisan.json','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
 const paths=new Set(FILES.map(file=>new URL(file,self.registration.scope).pathname));
 
 self.addEventListener('install',event=>{

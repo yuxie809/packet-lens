@@ -2,7 +2,7 @@
   "id": "./",
   "name": "想听就听",
   "short_name": "想听就听",
-  "description": "李志与宋冬野的移动音乐播放器",
+  "description": "李志、宋冬野和尧十三的移动音乐播放器",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
