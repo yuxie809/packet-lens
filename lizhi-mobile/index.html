@@ -79,7 +79,7 @@
 </form></details>
 <section id="albums-section"><div class="section-head"><h2>专辑档案</h2><span id="album-count">—</span></div><div class="album-strip" id="album-strip" aria-label="专辑列表"></div></section>
 <section><div class="section-head"><h2 id="list-title">所有作品</h2><span id="songs-count">载入中</span></div><div class="list-head"><span>NO.</span><span></span><span>SONG</span><span>ALBUM / LIVE</span><span></span></div><div id="tracks"><div class="empty"><strong>正在连接音乐档案</strong>读取歌曲索引……</div></div><button class="more hidden" id="show-more">继续显示歌曲</button></section>
-<footer class="footer"><span>想听就听<br>个人学习研究</span><span>李志音源来自原项目。宋冬野和尧十三音源来自 <a href="https://music.gdstudio.xyz/">GD音乐台</a>（music.gdstudio.xyz）。<br>在线播放受网络与源站限制；导入的 MP3 只保存在当前设备。</span></footer>
+<footer class="footer"><span>想听就听<br>个人学习研究</span><span>李志音源来自原项目。宋冬野和尧十三使用 <a href="https://api.qijieya.cn/meting/">Meting</a>、网易云音乐和 <a href="https://music.gdstudio.xyz/">GD音乐台</a>。<br>在线播放受网络与源站限制；导入的 MP3 只保存在当前设备。</span></footer>
 </div>
 <div class="player" id="player"><div class="player-progress"><div id="mini-progress"></div></div><div class="player-inner"><img id="mini-cover" class="mini-cover" src="./icon.svg" alt="歌曲封面"><div class="mini-info" id="mini-info" role="button" tabindex="0" aria-label="展开播放器"><div class="mini-title" id="mini-title">选一首歌，开始。</div><div class="mini-sub" id="mini-sub">想听就听</div></div><div class="desktop-seek"><span id="mini-time">0:00</span><input id="mini-range" type="range" min="0" max="100" value="0" aria-label="播放进度"><span id="mini-duration">0:00</span></div><div class="controls"><button class="control previous" id="mini-prev" aria-label="上一首" disabled></button><button class="control primary" id="mini-play" aria-label="播放" disabled></button><button class="control next" id="mini-next" aria-label="下一首" disabled></button><button class="control" id="open-player" aria-label="展开播放界面" disabled></button></div></div></div>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="正在播放" aria-hidden="true"><div class="now"><div class="now-header"><button class="back-btn" id="close-player" aria-label="返回歌曲列表">← 返回</button><div class="view-switch" role="group" aria-label="播放页视图"><button id="view-cover" class="view-btn active" aria-pressed="true">封面</button><button id="view-lyrics" class="view-btn" aria-pressed="false">歌词</button></div><span class="now-header-label" id="now-artist"></span></div><div class="now-cover-frame"><img id="now-cover" src="./icon.svg" alt="当前封面"></div><div id="lyrics-frame" class="lyrics-frame hidden"><div id="lyrics-scroll" class="lyrics-scroll" aria-live="polite"><div class="lyrics-message" id="lyrics-message">正在查找歌词…</div></div><div class="lyrics-toolbar"><button id="retry-lyrics" type="button">重新匹配</button><label for="lyrics-file" class="lyric-file-btn">导入 LRC</label><input type="file" id="lyrics-file" accept=".lrc,.txt,text/plain" class="sr-only"><button id="paste-lyrics" type="button">粘贴歌词</button></div><div id="lyrics-editor" class="lyrics-editor hidden"><textarea id="lyrics-paste" rows="5" placeholder="粘贴 LRC 时间轴歌词，例如 [00:12.30]歌词，或普通文本"></textarea><div><button type="button" id="save-lyrics">保存</button><button type="button" id="cancel-lyrics">取消</button></div></div></div><div class="now-title-line"><div style="min-width:0"><div id="now-name" class="now-name">还没有播放音乐</div><div id="now-album" class="now-album"></div></div><button class="heart" id="now-like" aria-label="收藏歌曲" style="flex-shrink:0">♡</button></div><div class="now-seek"><input type="range" id="now-range" min="0" max="100" value="0" aria-label="播放进度"><div class="time-line"><span id="now-time">0:00</span><span id="now-duration">0:00</span></div></div><div class="now-controls"><button class="control" id="shuffle" aria-label="随机播放" title="随机播放"></button><button class="control" id="now-prev" aria-label="上一首"></button><button class="control primary" id="now-play" aria-label="播放"></button><button class="control" id="now-next" aria-label="下一首"></button><button class="control" id="repeat" aria-label="切换循环模式" title="顺序循环"></button></div><div class="now-bottom"><span>我们不能失去信仰。</span><button id="copy-link">复制歌曲链接</button></div></div></div>
@@ -192,7 +192,8 @@ function normalizeGd(items,catalog=gdCatalogs[0]){
     &&!/(翻自|翻唱|伴奏|remix)/i.test(x.name+' '+x.album)).map(x=>({
     id:'gd:'+x.source+':'+x.id,name:x.name.trim(),artist:x.artist.join(' / '),performer:catalog.performer,
     album:x.album||'单曲',cover:safeUrl(x.cover),live:isLive({artist:x.album,name:x.name}),
-    gd:{source:x.source,id:x.id,lyricId:x.lyric_id,picId:x.pic_id,br:x.br||128}
+    gd:{source:x.source,id:x.id,lyricId:x.lyric_id,picId:x.pic_id,br:x.br||128,
+      neteaseId:x.netease_id,direct:x.direct===true}
   }));
 }
 function artistSongs(){
@@ -312,10 +313,13 @@ function drawTracks(){const node=$('tracks');node.replaceChildren();if(!filtered
  const frag=document.createDocumentFragment();filtered.slice(0,moreLimit).forEach((s,i)=>{const item=document.createElement('div');item.className='track'+(selected?.id===s.id?' current':'');item.setAttribute('role','button');item.setAttribute('tabindex','0');item.setAttribute('aria-label','播放 '+s.name);const no=document.createElement('span');no.className='number';no.textContent=String(i+1).padStart(2,'0');const cover=document.createElement('img');cover.className='track-cover';cover.loading='lazy';cover.src=s.cover||'./icon.svg';imgFallback(cover,s.name+' 封面');const main=document.createElement('div');main.style.minWidth=0;const name=document.createElement('div');name.className='song-name';name.textContent=s.name;const sub=document.createElement('div');sub.className='song-sub';sub.textContent=s.performer+' · '+s.album;main.append(name,sub);const alb=document.createElement('div');alb.className='album-label';alb.textContent=s.performer+' · '+s.album;const acts=document.createElement('div');acts.className='actions';const fav=document.createElement('button');fav.className='heart'+(likes.has(s.id)?' liked':'');fav.innerHTML=likes.has(s.id)?'♥':'♡';fav.title=likes.has(s.id)?'取消收藏':'收藏';fav.setAttribute('aria-label',fav.title+' '+s.name);fav.onclick=e=>{e.stopPropagation();toggleLike(s)};const pb=document.createElement('button');pb.className='play-inline';pb.textContent=selected?.id===s.id&&!audio.paused?'Ⅱ':'▶';pb.setAttribute('aria-label','播放 '+s.name);pb.onclick=e=>{e.stopPropagation();selectSong(s,filtered)};acts.append(fav,pb);item.append(no,cover,main,alb,acts);item.onclick=()=>selectSong(s,filtered);item.onkeydown=e=>{if(e.target!==item)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();selectSong(s,filtered)}};frag.append(item)});node.append(frag);$('show-more').classList.toggle('hidden',filtered.length<=moreLimit)}
 function toggleLike(song){const was=likes.has(song.id);if(was)likes.delete(song.id);else likes.add(song.id);try{localStorage.setItem('lizhi.likes.v1',JSON.stringify([...likes]));if(onlineSongs.has(song.id))localStorage.setItem('lizhi.gdFavorites.v1',JSON.stringify([...onlineSongs.values()].filter(track=>likes.has(track.id))))}catch{}notify(was?'已取消收藏':'已加入喜欢');if(tab==='liked')applyFilters();else{drawTracks()}updateNow()}
 function setSong(song){
+  clearTimeout(streamTimer);
+  pendingStream=null;
+  streamPaused=false;
   audioRequest?.abort();
   audioRequest=null;
   selected=song;
-  audioFallbacks=song.gd||song.local?[]:[song.url];
+  audioFallbacks=song.gd?streamUrls(song.gd):song.local?[]:[song.url];
   audioFallbackIndex=0;
   if(localAudioUrl){URL.revokeObjectURL(localAudioUrl);localAudioUrl=''}
   if(song.local){
@@ -372,6 +376,43 @@ async function loadCover(song){
     }
   }catch{coverRequests.delete(key)}
 }
+// 仅替换播放地址，收藏、歌词和分享继续使用原曲目 ID。
+function streamUrls(gd){
+  const id=gd.source==='netease'?gd.id:gd.neteaseId;
+  if(!/^\d+$/.test(id))return [];
+  const urls=['https://api.qijieya.cn/meting/?server=netease&type=url&id='+id];
+  if(gd.direct)urls.push('https://music.163.com/song/media/outer/url?id='+id+'.mp3');
+  return urls;
+}
+let streamTimer,pendingStream=null,streamPaused=false;
+function nextStream(){
+  if(!selected?.gd||audioRequest||!audioFallbacks[audioFallbackIndex])return false;
+  clearTimeout(streamTimer);
+  pendingStream={index:audioFallbackIndex+1,position:audio.currentTime};
+  audio.removeAttribute('src');
+  audio.load();
+  if(!streamPaused)playCurrent();
+  return true;
+}
+function watchStream(){
+  clearTimeout(streamTimer);
+  if(selected?.gd&&!audio.paused&&audioFallbacks[audioFallbackIndex]){
+    streamTimer=setTimeout(()=>{
+      if(!audio.paused&&audio.readyState<3)nextStream();
+    },10000);
+  }
+}
+// 播放出错时浏览器也会自动暂停，只有正常暂停才应阻止备用线路起播。
+audio.addEventListener('pause',()=>{
+  if(selected?.gd&&audio.paused&&!audio.error&&audio.getAttribute('src'))streamPaused=true;
+});
+audio.addEventListener('play',()=>{streamPaused=false;watchStream()});
+audio.addEventListener('waiting',watchStream);
+audio.addEventListener('playing',()=>clearTimeout(streamTimer));
+audio.addEventListener('loadedmetadata',()=>{
+  // 两份固定曲库中最短的歌曲也超过两分钟，避免把试听片段当作整首。
+  if(selected?.gd&&audio.duration>0&&audio.duration<=91&&gdCatalogs.some(c=>c.songs.includes(selected)))nextStream();
+});
 async function resolveGdUrl(song,signal){
   const {source,id,br}=song.gd;
   const lookup=async quality=>safeUrl((await gdRequest('url',source,{id,br:quality},signal)).url);
@@ -383,26 +424,34 @@ async function resolveGdUrl(song,signal){
 async function playCurrent(){
   const song=selected;
   if(!song||audioRequest)return;
+  const index=pendingStream?.index??(audio.getAttribute('src')&&!audio.error?audioFallbackIndex:0);
+  const position=pendingStream?.position||0;
+  pendingStream=null;
   try{
     if(song.gd&&(!audio.getAttribute('src')||audio.error)){
-      const ctl=new AbortController();
-      audioRequest=ctl;
-      const timeout=setTimeout(()=>ctl.abort(),12000);
-      try{
-        const src=await resolveGdUrl(song,ctl.signal);
-        if(audioRequest!==ctl)return;
-        if(!src)throw Error('无可播放地址');
-        audio.src=src;
-        audio.load();
-        if(!song.cover)loadCover(song);
-      }finally{
-        clearTimeout(timeout);
-        if(audioRequest===ctl)audioRequest=null;
+      audioFallbackIndex=index;
+      let src=audioFallbacks[index];
+      if(!src){
+        const ctl=new AbortController();
+        audioRequest=ctl;
+        const timeout=setTimeout(()=>ctl.abort(),12000);
+        try{
+          src=await resolveGdUrl(song,ctl.signal);
+          if(audioRequest!==ctl)return;
+          if(!src)throw Error('无可播放地址');
+        }finally{
+          clearTimeout(timeout);
+          if(audioRequest===ctl)audioRequest=null;
+        }
       }
+      audio.src=src;
+      audio.load();
+      if(position>0)audio.currentTime=position;
+      if(!song.cover)loadCover(song);
     }
     await audio.play();
   }catch(error){
-    if(selected!==song)return;
+    if(selected!==song||song.gd&&(pendingStream||index!==audioFallbackIndex||audio.error))return;
     if(error.name==='NotAllowedError')notify('歌曲已就绪，请点播放');
     else if(error.name!=='AbortError'||!audio.getAttribute('src'))notify('音频暂不可用，请重试或换一首');
   }
@@ -516,7 +565,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('show-more').onclick=()=>{moreLimit+=70;drawTracks()};
 for(const id of ['mini-range','now-range']){const slider=$(id);slider.addEventListener('input',()=>{isSeeking=true;if(Number.isFinite(audio.duration)){$('mini-time').textContent=$('now-time').textContent=fmt(+slider.value/100*audio.duration)}});slider.addEventListener('change',()=>{if(Number.isFinite(audio.duration))audio.currentTime=+slider.value/100*audio.duration;isSeeking=false;updateProgress()})}
-audio.addEventListener('play',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';drawTracks()});audio.addEventListener('pause',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';drawTracks()});audio.addEventListener('timeupdate',()=>{updateProgress();syncLyrics()});audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('durationchange',updateProgress);audio.addEventListener('ended',()=>{if(repeat==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}if(repeat==='off'&&queue.length&&selected?.id===queue[queue.length-1]?.id)return;nextSong(1)});audio.addEventListener('error',()=>{if(!selected||!audio.error)return;if(audioFallbackIndex+1<audioFallbacks.length){audioFallbackIndex++;notify('原音源异常，尝试备用线路…');audio.src=audioFallbacks[audioFallbackIndex];audio.load();audio.play().catch(()=>{})}else notify('音频暂不可用，可尝试切换网络或歌曲')});
+audio.addEventListener('play',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';drawTracks()});audio.addEventListener('pause',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';drawTracks()});audio.addEventListener('timeupdate',()=>{updateProgress();syncLyrics()});audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('durationchange',updateProgress);audio.addEventListener('ended',()=>{if(repeat==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}if(repeat==='off'&&queue.length&&selected?.id===queue[queue.length-1]?.id)return;nextSong(1)});audio.addEventListener('error',()=>{if(!selected||!audio.error||nextStream())return;if(audioFallbackIndex+1<audioFallbacks.length){audioFallbackIndex++;notify('原音源异常，尝试备用线路…');audio.src=audioFallbacks[audioFallbackIndex];audio.load();audio.play().catch(()=>{})}else notify('音频暂不可用，可尝试切换网络或歌曲')});
 
 let lyricsLines=[],lyricsTimed=false,lyricsIndex=-1,lyricsSeq=0,lyricsAbort=null,lyricsSongId='',lyricsMode='cover',lyricsScrollQuietUntil=0;
 const lyricsCache=new Map();

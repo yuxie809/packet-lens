@@ -1,4 +1,4 @@
-const SHELL='lizhi-mobile-v1.4';
+const SHELL='lizhi-mobile-v1.5';
 const FILES=['./','./index.html','./song-dongye.json','./yao-shisan.json','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
 const paths=new Set(FILES.map(file=>new URL(file,self.registration.scope).pathname));
 
@@ -16,16 +16,13 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin||event.request.method!=='GET'||!paths.has(url.pathname))return;
-  event.respondWith((async()=>{
-    const cache=await caches.open(SHELL);
-    try{
-      const response=await fetch(event.request,{cache:'no-cache'});
-      if(response.ok)await cache.put(url.pathname,response.clone()).catch(()=>{});
-      return response;
-    }catch(error){
-      const cached=await cache.match(url.pathname);
-      if(cached)return cached;
-      throw error;
-    }
-  })());
+  // 从主屏幕启动时先显示本地页面，联网更新不阻塞首屏。
+  const cached=caches.match(url.pathname,{cacheName:SHELL}).catch(()=>null);
+  const fresh=fetch(event.request,{cache:'no-cache'});
+  event.waitUntil(fresh.then(response=>{
+    if(!response.ok)return;
+    const copy=response.clone();
+    return caches.open(SHELL).then(cache=>cache.put(url.pathname,copy));
+  }).catch(()=>{}));
+  event.respondWith(cached.then(hit=>hit||fresh));
 });
