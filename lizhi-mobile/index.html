@@ -62,11 +62,13 @@
 .local-import input,.local-import select,.local-import button{min-height:38px;padding:6px 8px;font:inherit;color:var(--text);background:#282a25;border:1px solid var(--edge);border-radius:6px}
 .local-import-summary{cursor:pointer;color:var(--accent2);font-size:13px;margin:0 0 8px;padding:6px 0}
 .local-import-note{flex:1 0 100%;margin:0;font-size:12px;color:var(--muted)}
+    .extra-spaces{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.extra-spaces a,.extra-spaces button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--edge);border-radius:22px;color:var(--accent2);background:var(--panel);font-size:12px;text-decoration:none}
   </style>
 </head>
 <body>
 <div class="app">
 <header class="topbar"><div class="brand">想听<span>就听</span></div><div class="source-status"><span id="status-dot" class="dot"></span><span id="status-text" role="status">连接曲库中</span><button id="retry-library" type="button" class="source-retry hidden">重试</button></div></header>
+<nav class="extra-spaces" aria-label="私人空间"><a href="./reader.html">📖 私人书房</a><button type="button" id="night-radio-open">☾ 深夜电台</button></nav>
 <section class="hero"><div><div class="eyebrow">ONLY MUSIC / NO RULES</div><h1>想听<em>就听。</em></h1><p class="tagline">音乐不分设备。你想什么时候听，就什么时候听。</p></div><div class="hero-aside"><span>曲库记录</span><strong id="hero-count">—</strong><small>李志 / 宋冬野 / 尧十三</small></div></section>
 <nav class="tabs artist-tabs" aria-label="歌手分类"><button class="tab artist-tab active" data-artist="all" aria-pressed="true">全部</button><button class="tab artist-tab" data-artist="李志" aria-pressed="false">李志</button><button class="tab artist-tab" data-artist="宋冬野" aria-pressed="false">宋冬野</button><button class="tab artist-tab" data-artist="尧十三" aria-pressed="false">尧十三</button></nav>
 <div class="toolbar"><nav class="tabs" aria-label="内容分类"><button class="tab active" data-tab="all">全部歌曲</button><button class="tab" data-tab="albums">专辑</button><button class="tab" data-tab="live">现场</button><button class="tab" data-tab="liked">我喜欢</button><button class="tab" data-tab="local">本地</button></nav><form class="searchwrap" id="search-form" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="搜索歌名 / 专辑" autocomplete="off" aria-label="搜索歌名或专辑"><button id="clear-search" type="button" aria-label="清空搜索" class="hidden">×</button><button id="online-search" class="hidden" type="submit" aria-label="在线搜索宋冬野">在线查找</button></form></div>
@@ -696,5 +698,6 @@ loadLocalSongs();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 })();
 </script>
+<script src="./night-radio.js"></script>
 </body>
 </html>
