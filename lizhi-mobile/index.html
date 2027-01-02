@@ -63,6 +63,7 @@
 .local-import-summary{cursor:pointer;color:var(--accent2);font-size:13px;margin:0 0 8px;padding:6px 0}
 .local-import-note{flex:1 0 100%;margin:0;font-size:12px;color:var(--muted)}
     .extra-spaces{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.extra-spaces a,.extra-spaces button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--edge);border-radius:22px;color:var(--accent2);background:var(--panel);font-size:12px;text-decoration:none}
+  .play-report{margin:12px 0;color:var(--muted);font-size:12px}.play-report summary{cursor:pointer;color:var(--accent2)}.play-report pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}.play-report button{background:var(--panel);color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:7px 10px}
   </style>
 </head>
 <body>
@@ -80,7 +81,7 @@
 <p class="local-import-note">仅存当前设备，不上传。单个 MP3 最大 100 MB。</p>
 </form></details>
 <section id="albums-section"><div class="section-head"><h2>专辑档案</h2><span id="album-count">—</span></div><div class="album-strip" id="album-strip" aria-label="专辑列表"></div></section>
-<section><div class="section-head"><h2 id="list-title">所有作品</h2><span id="songs-count">载入中</span></div><div class="list-head"><span>NO.</span><span></span><span>SONG</span><span>ALBUM / LIVE</span><span></span></div><div id="tracks"><div class="empty"><strong>正在连接音乐档案</strong>读取歌曲索引……</div></div><button class="more hidden" id="show-more">继续显示歌曲</button></section>
+<section><div class="section-head"><h2 id="list-title">所有作品</h2><span id="songs-count">载入中</span></div><details id="play-report" class="play-report hidden"><summary>收藏播放诊断（本机记录）</summary><p>仅记录你实际点播的结果，不会批量联网试播，也不会上传收藏。</p><pre id="play-report-text"></pre><button type="button" id="copy-play-report">复制诊断</button></details><div class="list-head"><span>NO.</span><span></span><span>SONG</span><span>ALBUM / LIVE</span><span></span></div><div id="tracks"><div class="empty"><strong>正在连接音乐档案</strong>读取歌曲索引……</div></div><button class="more hidden" id="show-more">继续显示歌曲</button></section>
 <footer class="footer"><span>想听就听<br>个人学习研究</span><span>李志音源来自原项目。宋冬野和尧十三使用 <a href="https://api.qijieya.cn/meting/">Meting</a>、网易云音乐和 <a href="https://music.gdstudio.xyz/">GD音乐台</a>。<br>在线播放受网络与源站限制；导入的 MP3 只保存在当前设备。</span></footer>
 </div>
 <div class="player" id="player"><div class="player-progress"><div id="mini-progress"></div></div><div class="player-inner"><img id="mini-cover" class="mini-cover" src="./icon.svg" alt="歌曲封面"><div class="mini-info" id="mini-info" role="button" tabindex="0" aria-label="展开播放器"><div class="mini-title" id="mini-title">选一首歌，开始。</div><div class="mini-sub" id="mini-sub">想听就听</div></div><div class="desktop-seek"><span id="mini-time">0:00</span><input id="mini-range" type="range" min="0" max="100" value="0" aria-label="播放进度"><span id="mini-duration">0:00</span></div><div class="controls"><button class="control previous" id="mini-prev" aria-label="上一首" disabled></button><button class="control primary" id="mini-play" aria-label="播放" disabled></button><button class="control next" id="mini-next" aria-label="下一首" disabled></button><button class="control" id="open-player" aria-label="展开播放界面" disabled></button></div></div></div>
@@ -95,7 +96,44 @@ const svg=x=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" aria-h
 for(const [id,icon] of [['mini-prev','prev'],['mini-next','next'],['open-player','expand'],['now-prev','prev'],['now-next','next'],['shuffle','shuffle'],['repeat','repeat']])$(id).innerHTML=svg(icon);
 const audio=$('audio');let library=[],filtered=[],queue=[],selected=null,tab='all',artistFilter='all',albumSelected='',moreLimit=70,shuffle=false,repeat='all',isSeeking=false,loadTry=0,audioFallbacks=[],audioFallbackIndex=0;
 const readJSON=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
-const likes=new Set(readJSON('lizhi.likes.v1',[]));let toastTimer;
+const likeData=readJSON('lizhi.likes.v1',[]);
+const likes=new Set(Array.isArray(likeData)?likeData:[]);let toastTimer;
+const reportData=readJSON('lizhi.playReport.v1',[]);
+const playReport=new Map(Array.isArray(reportData)?reportData.filter(x=>Array.isArray(x)&&x.length===2):[]);
+let favoriteExtras=[];
+function mediaFailure(){
+  return ({1:'播放被中止',2:'网络或读取错误',3:'音频解码失败',4:'音频不可用或格式不支持'})[audio.error?.code]||'音频暂不可用';
+}
+function recordPlayback(state,detail=''){
+  if(!selected||!likes.has(selected.id))return;
+  playReport.set(selected.id,{state,detail,at:Date.now()});
+  try{localStorage.setItem('lizhi.playReport.v1',JSON.stringify([...playReport].filter(([id])=>likes.has(id))))}catch{}
+  renderPlayReport();
+}
+function renderPlayReport(){
+  const rows=[...new Map([...library,...favoriteExtras].filter(s=>likes.has(s.id)).map(s=>[s.id,s])).values()];
+  const labels={started:'曾开始播放',failed:'播放失败',blocked:'需要手动点击播放'};
+  const output=['收藏播放诊断 · 最近一次播放记录'];
+  for(const artist of ['李志','宋冬野','尧十三','其他歌手']){
+    const songs=rows.filter(s=>artist==='其他歌手'?!['李志','宋冬野','尧十三'].includes(s.performer):s.performer===artist);
+    const counts={started:0,failed:0,blocked:0,unknown:0};
+    for(const s of songs){const r=playReport.get(s.id);counts[r&&Object.hasOwn(counts,r.state)?r.state:'unknown']++}
+    output.push(artist+'：'+songs.length+' 首 · 已起播 '+counts.started+' · 失败 '+counts.failed+' · 待手动 '+counts.blocked+' · 未测 '+counts.unknown);
+    for(const s of songs){
+      const r=playReport.get(s.id);
+      if(r?.state==='failed'||r?.state==='blocked')output.push('  '+s.name+(s.local?'（本地）':'')+'：'+labels[r.state]+' / '+r.detail);
+    }
+  }
+  if(likes.size>rows.length)output.push('还有 '+(likes.size-rows.length)+' 首收藏暂未匹配到曲库；收藏标识已保留。');
+  output.push('曲库连接状态不代表音频可用；已起播不代表整首成功。');
+  $('play-report-text').textContent=output.join('\n');
+}
+$('play-report').addEventListener('toggle',()=>{if($('play-report').open)renderPlayReport()});
+$('copy-play-report').onclick=async()=>{
+  renderPlayReport();
+  try{await navigator.clipboard.writeText($('play-report-text').textContent);notify('已复制播放诊断')}
+  catch{notify('复制不可用，可长按诊断文字复制')}
+};
 function notify(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3000)}
 function safeUrl(raw){if(!raw)return '';try{const u=new URL(raw,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function albumName(s){return String(s?.artist||'未知专辑').replace(/^专辑[-－]/,'').trim()||'未知专辑'}
@@ -108,7 +146,8 @@ const gdCatalogs=[
   {performer:'宋冬野',artistPattern:/^(宋冬野|song dong ?ye)$/i,file:'song-dongye.json',status:'loading',songs:[]},
   {performer:'尧十三',artistPattern:/^([尧堯]十三|(?:shisan yao|yao shi ?san))$/i,file:'yao-shisan.json',status:'loading',songs:[]}
 ];
-const onlineSongs=new Map(readJSON('lizhi.gdFavorites.v1',[]).map(song=>[song.id,song]));
+const cachedFavorites=readJSON('lizhi.gdFavorites.v1',[]);
+const onlineSongs=new Map((Array.isArray(cachedFavorites)?cachedFavorites:[]).filter(song=>song&&typeof song.id==='string'&&typeof song.name==='string').map(song=>[song.id,song]));
 const coverRequests=new Map();
 const localSongs=new Map();
 let localDbPromise=null, localAudioUrl='', importingLocal=false;
@@ -199,7 +238,8 @@ function normalizeGd(items,catalog=gdCatalogs[0]){
   }));
 }
 function artistSongs(){
-  return artistFilter==='all'?library:library.filter(song=>song.performer===artistFilter);
+  const songs=tab==='liked'?[...library,...favoriteExtras]:library;
+  return artistFilter==='all'?songs:songs.filter(song=>song.performer===artistFilter);
 }
 function refreshStatus(){
   const sources=[['李志',lizhiStatus],...gdCatalogs.map(catalog=>[catalog.performer,catalog.status])]
@@ -211,18 +251,26 @@ function refreshStatus(){
   $('retry-library').classList.toggle('hidden',!failed.length);
 }
 function refreshLibrary(){
-  const songTracks=new Map(gdCatalogs[0].songs.map(song=>[gdTitleKey(song.name),song]));
-  for(const song of onlineSongs.values()){
-    const key=gdTitleKey(song.name);
-    if(!songTracks.has(key))songTracks.set(key,song);
-  }
-  const catalogs=[lizhiSongs,[...songTracks.values()],gdCatalogs[1].songs,[...localSongs.values()]];
+  const cached=[...onlineSongs.values()];
+  const gdTracks=gdCatalogs.map((catalog,index)=>{
+    if(index!==0)return catalog.songs;
+    const songTracks=new Map(catalog.songs.map(song=>[gdTitleKey(song.name),song]));
+    for(const song of cached.filter(s=>s.performer===catalog.performer)){
+      const key=gdTitleKey(song.name);
+      if(!songTracks.has(key))songTracks.set(key,song);
+    }
+    return [...songTracks.values()];
+  });
+  const catalogs=[lizhiSongs,...gdTracks,[...localSongs.values()]];
   library=[];
   for(let i=0;i<Math.max(...catalogs.map(songs=>songs.length));i++){
     for(const songs of catalogs){
       if(songs[i])library.push(songs[i]);
     }
   }
+  // A liked alternate version must remain visible even when browsing merges same-title tracks.
+  const present=new Set(library.map(s=>s.id));
+  favoriteExtras=[...new Map([...cached,...gdCatalogs.flatMap(c=>c.songs)].filter(s=>likes.has(s.id)&&!present.has(s.id)).map(s=>[s.id,s])).values()];
   $('hero-count').textContent=library.length;
   refreshStatus();
   drawAlbums();
@@ -308,6 +356,8 @@ function applyFilters(){
   const titles={all:'所有作品',albums:albumSelected?albumSelected.slice(albumSelected.indexOf(':')+1):'专辑作品',live:'现场录音',liked:'我喜欢',local:'本地歌曲'};
   $('list-title').textContent=titles[tab];
   $('songs-count').textContent=filtered.length+' 首';
+  $('play-report').classList.toggle('hidden',tab!=='liked');
+  if(tab==='liked'&&$('play-report').open)renderPlayReport();
   moreLimit=70;
   drawTracks();
 }
@@ -411,7 +461,7 @@ audio.addEventListener('pause',()=>{
 });
 audio.addEventListener('play',()=>{streamPaused=false;watchStream()});
 audio.addEventListener('waiting',watchStream);
-audio.addEventListener('playing',()=>clearTimeout(streamTimer));
+audio.addEventListener('playing',()=>{clearTimeout(streamTimer);recordPlayback('started')});
 audio.addEventListener('loadedmetadata',()=>{
   // 两份固定曲库中最短的歌曲也超过两分钟，避免把试听片段当作整首。
   if(selected?.gd&&audio.duration>0&&audio.duration<=91&&gdCatalogs.some(c=>c.songs.includes(selected)))nextStream();
@@ -455,8 +505,8 @@ async function playCurrent(){
     await audio.play();
   }catch(error){
     if(selected!==song||song.gd&&(pendingStream||index!==audioFallbackIndex||audio.error))return;
-    if(error.name==='NotAllowedError')notify('歌曲已就绪，请点播放');
-    else if(error.name!=='AbortError'||!audio.getAttribute('src'))notify('音频暂不可用，请重试或换一首');
+    if(error.name==='NotAllowedError'){recordPlayback('blocked','浏览器需要手动播放');notify('歌曲已就绪，请点播放')}
+    else if(error.name!=='AbortError'||!audio.getAttribute('src')){recordPlayback('failed',error.name==='AbortError'?'请求中止或超时':mediaFailure());notify('音频暂不可用，请重试或换一首')}
   }
   updatePlay();
 }
@@ -568,7 +618,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('show-more').onclick=()=>{moreLimit+=70;drawTracks()};
 for(const id of ['mini-range','now-range']){const slider=$(id);slider.addEventListener('input',()=>{isSeeking=true;if(Number.isFinite(audio.duration)){$('mini-time').textContent=$('now-time').textContent=fmt(+slider.value/100*audio.duration)}});slider.addEventListener('change',()=>{if(Number.isFinite(audio.duration))audio.currentTime=+slider.value/100*audio.duration;isSeeking=false;updateProgress()})}
-audio.addEventListener('play',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';drawTracks()});audio.addEventListener('pause',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';drawTracks()});audio.addEventListener('timeupdate',()=>{updateProgress();syncLyrics()});audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('durationchange',updateProgress);audio.addEventListener('ended',()=>{if(repeat==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}if(repeat==='off'&&queue.length&&selected?.id===queue[queue.length-1]?.id)return;nextSong(1)});audio.addEventListener('error',()=>{if(!selected||!audio.error||nextStream())return;if(audioFallbackIndex+1<audioFallbacks.length){audioFallbackIndex++;notify('原音源异常，尝试备用线路…');audio.src=audioFallbacks[audioFallbackIndex];audio.load();audio.play().catch(()=>{})}else notify('音频暂不可用，可尝试切换网络或歌曲')});
+audio.addEventListener('play',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';drawTracks()});audio.addEventListener('pause',()=>{updatePlay();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';drawTracks()});audio.addEventListener('timeupdate',()=>{updateProgress();syncLyrics()});audio.addEventListener('loadedmetadata',updateProgress);audio.addEventListener('durationchange',updateProgress);audio.addEventListener('ended',()=>{if(repeat==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}if(repeat==='off'&&queue.length&&selected?.id===queue[queue.length-1]?.id)return;nextSong(1)});audio.addEventListener('error',()=>{if(!selected||!audio.error||nextStream())return;if(audioFallbackIndex+1<audioFallbacks.length){audioFallbackIndex++;notify('原音源异常，尝试备用线路…');audio.src=audioFallbacks[audioFallbackIndex];audio.load();audio.play().catch(()=>{})}else{recordPlayback('failed',mediaFailure());notify('音频暂不可用，可尝试切换网络或歌曲')}});
 
 let lyricsLines=[],lyricsTimed=false,lyricsIndex=-1,lyricsSeq=0,lyricsAbort=null,lyricsSongId='',lyricsMode='cover',lyricsScrollQuietUntil=0;
 const lyricsCache=new Map();
